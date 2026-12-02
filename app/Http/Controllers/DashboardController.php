@@ -14,14 +14,20 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        return view('dashboard.home.index');
+        $totalRoutes = Route::count();
+        $totalDrivers = User::where('role', 'driver')->count();
+        $totalUsers = User::count();
+        $latestRoutes = Route::with('streets')->latest()->take(5)->get();
+
+        return view('dashboard.home.index', compact('totalRoutes', 'totalDrivers', 'totalUsers', 'latestRoutes'));
     }
     public function showJalur(){
         $routes = Route::all();
         return view('dashboard.jalur.index', compact('routes'));
     }
     public function showPendingDriver(){
-        return view('dashboard.driver.pending');
+        $pendingDrivers = User::where('role', 'driver')->get();
+        return view('dashboard.driver.pending', compact('pendingDrivers'));
     }
 
     public function showAllDriver(){
@@ -29,7 +35,8 @@ class DashboardController extends Controller
         return view('dashboard.driver.index', compact('allDriver'));
     }
     public function showReportDriver(){
-        return view('dashboard.driver.report');
+        $drivers = User::where('role', 'driver')->get();
+        return view('dashboard.driver.report', compact('drivers'));
     }
     /**
      * Show the form for creating a new resource.

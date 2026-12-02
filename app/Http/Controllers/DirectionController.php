@@ -13,10 +13,21 @@ class DirectionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $routes = Route::all();
-        return view('pages.directions.index', compact('routes'));
+        $search = trim((string) $request->input('q', ''));
+
+        $routes = Route::with('streets')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where('name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('route_code', 'LIKE', '%' . $search . '%')
+                    ->orWhereHas('streets', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', '%' . $search . '%');
+                    });
+            })
+            ->get();
+
+        return view('pages.directions.index', compact('routes', 'search'));
     }
     public function searchRoutes(Request $request)
     {

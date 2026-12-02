@@ -14,8 +14,9 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $latestRoutes = Route::orderBy('created_at', 'desc')->take(5)->get();
-        return view('pages.home.home', compact('latestRoutes'));
+        $latestRoutes = Route::with('streets')->orderBy('created_at', 'desc')->take(5)->get();
+        $streets = \App\Models\Street::orderBy('name')->pluck('name');
+        return view('pages.home.home', compact('latestRoutes', 'streets'));
     }
 
     /**

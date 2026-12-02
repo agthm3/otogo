@@ -44,6 +44,9 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        \Spatie\Permission\Models\Role::findOrCreate('passenger', 'web');
+        $user->assignRole('passenger');
+
         event(new Registered($user));
 
         Auth::login($user);

@@ -659,3 +659,135 @@ body.login-body {
 .btn-custom-new:hover {
     background-color: #006f6f;
 }
+
+
+/* ==========================================================================
+   OTOGO Modern Green Design System (Global Overrides)
+   ========================================================================== */
+:root {
+    --otogo-primary: #16a34a;
+    --otogo-primary-hover: #15803d;
+    --otogo-secondary: #166534;
+    --otogo-mint: #dcfce7;
+    --otogo-bg: #f4f7f5;
+    --otogo-card-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+body {
+    background-color: var(--otogo-bg) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+}
+
+/* Modern Buttons (Green Primary & Secondary) */
+.btn {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+    transition: all 0.2s ease !important;
+    padding: 0.5rem 1.1rem;
+}
+
+.btn-primary,
+.btn-success {
+    background: linear-gradient(135deg, var(--otogo-primary) 0%, var(--otogo-primary-hover) 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    color: var(--otogo-primary) !important;
+    border: 1.5px solid var(--otogo-primary) !important;
+    background-color: transparent !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover {
+    background-color: var(--otogo-mint) !important;
+    color: var(--otogo-secondary) !important;
+}
+
+.btn-secondary,
+.btn-outline-secondary {
+    border-radius: 12px !important;
+}
+
+.btn-danger {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+}
+
+/* Cards & Containers */
+.card,
+.detail-card,
+.custom-route-card,
+.route-card,
+.oto-card,
+.destination-card,
+.ticket-card {
+    border-radius: 16px !important;
+    border: 1px solid rgba(15, 23, 42, 0.05) !important;
+    box-shadow: var(--otogo-card-shadow) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-route-card:hover,
+.route-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09) !important;
+}
+
+/* Inputs & Form Controls */
+.form-control,
+.input-group-text {
+    border-radius: 12px !important;
+    border-color: #cbd5e1;
+}
+
+.form-control:focus {
+    border-color: var(--otogo-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.2) !important;
+}
+
+/* Badges & Pills */
+.badge {
+    border-radius: 8px !important;
+    font-weight: 600;
+}
+
+.bg-primary,
+.badge-primary {
+    background-color: var(--otogo-primary) !important;
+}
+
+.text-primary {
+    color: var(--otogo-primary) !important;
+}
+
+.nav-pills .nav-link {
+    border-radius: 12px !important;
+    color: #475569;
+    font-weight: 600;
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--otogo-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+}
+
+/* Bottom Navigation Bar */
+.nav-bar {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+}
