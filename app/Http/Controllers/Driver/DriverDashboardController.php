@@ -67,7 +67,13 @@ class DriverDashboardController extends Controller
 
         $approvedVehiclesCount = $profile->approvedVehicles()->count();
 
-        return view('pages.driver.dashboard', compact('profile', 'activeToday', 'upcoming', 'history', 'approvedVehiclesCount'));
+        $recentBookings = \App\Models\TravelBooking::with(['passenger', 'departure.originRegion', 'departure.destinationRegion'])
+            ->whereHas('departure', fn ($q) => $q->where('driver_profile_id', $profile->id))
+            ->latest()
+            ->take(10)
+            ->get();
+
+        return view('pages.driver.dashboard', compact('profile', 'activeToday', 'upcoming', 'history', 'approvedVehiclesCount', 'recentBookings'));
     }
 
     public function vehicles(Request $request): View
@@ -214,6 +220,8 @@ class DriverDashboardController extends Controller
             'pickup_notes' => 'nullable|string|max:500',
             'price_per_seat' => 'required|integer|min:1000|max:5000000',
             'total_seats' => 'required|integer|min:1|max:20',
+            'via_region_ids' => 'nullable|array',
+            'via_region_ids.*' => 'integer|exists:regions,id',
         ], [
             'destination_region_id.different' => 'Wilayah asal dan tujuan harus berbeda.',
             'departure_time.required_if' => 'Jam berangkat wajib diisi untuk jadwal tetap.',
@@ -304,6 +312,20 @@ class DriverDashboardController extends Controller
             'available_seats' => $validated['total_seats'],
             'status' => $status,
         ]);
+
+        if (! empty($validated['via_region_ids'])) {
+            $viaSync = [];
+            $order = 1;
+            foreach ($validated['via_region_ids'] as $regionId) {
+                $rid = (int) $regionId;
+                if ($rid !== (int) $validated['origin_region_id'] && $rid !== (int) $validated['destination_region_id']) {
+                    $viaSync[$rid] = ['stop_order' => $order++];
+                }
+            }
+            if (! empty($viaSync)) {
+                $departure->viaRegions()->sync($viaSync);
+            }
+        }
 
         return redirect()->route('sopir.dashboard')
             ->with('success', 'Keberangkatan "' . $departure->publicStatusLabel() . '" berhasil diterbitkan.');

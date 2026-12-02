@@ -18,7 +18,7 @@ class PublicTravelController extends Controller
         $regions = Region::active()->orderBy('name')->get();
         $today = today()->format('Y-m-d');
 
-        $featuredDepartures = TravelDeparture::with(['originRegion', 'destinationRegion', 'driverProfile', 'vehicle'])
+        $featuredDepartures = TravelDeparture::with(['originRegion', 'destinationRegion', 'viaRegions', 'driverProfile', 'vehicle'])
             ->publiclySearchable()
             ->whereDate('departure_date', '>=', $today)
             ->orderByRaw("CASE WHEN status = 'ngetem' THEN 0 ELSE 1 END")
@@ -40,16 +40,22 @@ class PublicTravelController extends Controller
         $originRegion = $originSlug ? Region::where('slug', $originSlug)->first() : null;
         $destinationRegion = $destinationSlug ? Region::where('slug', $destinationSlug)->first() : null;
 
-        $query = TravelDeparture::with(['originRegion', 'destinationRegion', 'driverProfile', 'vehicle'])
+        $query = TravelDeparture::with(['originRegion', 'destinationRegion', 'viaRegions', 'driverProfile', 'vehicle'])
             ->publiclySearchable()
             ->whereDate('departure_date', $date);
 
         if ($originRegion) {
-            $query->where('origin_region_id', $originRegion->id);
+            $query->where(function ($q) use ($originRegion) {
+                $q->where('origin_region_id', $originRegion->id)
+                  ->orWhereHas('viaRegions', fn ($vq) => $vq->where('regions.id', $originRegion->id));
+            });
         }
 
         if ($destinationRegion) {
-            $query->where('destination_region_id', $destinationRegion->id);
+            $query->where(function ($q) use ($destinationRegion) {
+                $q->where('destination_region_id', $destinationRegion->id)
+                  ->orWhereHas('viaRegions', fn ($vq) => $vq->where('regions.id', $destinationRegion->id));
+            });
         }
 
         $isToday = $date === today()->format('Y-m-d');
@@ -82,9 +88,53 @@ class PublicTravelController extends Controller
             return view('pages.travel.show-moderated', compact('departure'));
         }
 
-        $departure->load(['originRegion', 'destinationRegion', 'driverProfile', 'vehicle']);
+        $departure->load(['originRegion', 'destinationRegion', 'viaRegions', 'driverProfile.user', 'driverProfile.reviews.passenger', 'vehicle']);
 
         return view('pages.travel.show', compact('departure'));
+    }
+
+    public function drivers(): \Illuminate\View\View
+    {
+        $drivers = \App\Models\DriverProfile::with(['user', 'approvedVehicles', 'reviews'])
+            ->where('status', \App\Models\DriverProfile::STATUS_APPROVED)
+            ->latest()
+            ->paginate(12);
+
+        return view('pages.travel.drivers', compact('drivers'));
+    }
+
+    public function showDriver(\App\Models\DriverProfile $driverProfile): \Illuminate\View\View
+    {
+        abort_unless($driverProfile->isApproved(), 404);
+
+        $driverProfile->load(['user', 'approvedVehicles', 'reviews.passenger']);
+
+        $activeDepartures = $driverProfile->departures()
+            ->with(['originRegion', 'destinationRegion', 'viaRegions', 'vehicle'])
+            ->publiclySearchable()
+            ->latest()
+            ->get();
+
+        $tripHistory = $driverProfile->departures()
+            ->with(['originRegion', 'destinationRegion'])
+            ->where('is_hidden', false)
+            ->latest('departure_date')
+            ->take(15)
+            ->get();
+
+        $passengerHistory = \App\Models\TravelBooking::with(['passenger', 'departure.originRegion', 'departure.destinationRegion'])
+            ->whereHas('departure', fn ($q) => $q->where('driver_profile_id', $driverProfile->id))
+            ->where('status', '!=', \App\Models\TravelBooking::STATUS_CANCELLED)
+            ->latest()
+            ->take(15)
+            ->get();
+
+        return view('pages.travel.driver-show', compact(
+            'driverProfile',
+            'activeDepartures',
+            'tripHistory',
+            'passengerHistory'
+        ));
     }
 
     public function report(Request $request, TravelDeparture $departure): RedirectResponse

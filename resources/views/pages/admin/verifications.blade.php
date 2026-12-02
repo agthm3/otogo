@@ -20,17 +20,34 @@
             @forelse ($profiles as $profile)
                 <div class="border border-slate-200 rounded-xl p-4">
                     <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-                        <div>
-                            <h3 class="font-bold text-slate-900">{{ $profile->display_name }}</h3>
-                            <p class="text-xs text-slate-500">Akun: {{ $profile->user?->email }} &bull; WA: {{ $profile->whatsapp_number }}</p>
-                            @if ($profile->verification_document_path)
-                                <a href="{{ route('account.driver.document', $profile) }}" class="text-xs font-semibold text-emerald-700 underline mt-1 inline-block">Unduh Dokumen Verifikasi</a>
+                        <div class="flex items-center gap-3">
+                            @if ($profile->photoUrl())
+                                <img src="{{ $profile->photoUrl() }}" alt="{{ $profile->display_name }}" class="w-12 h-12 rounded-2xl object-cover">
+                            @else
+                                <x-user-avatar :user="$profile->user" size="md" />
                             @endif
+                            <div>
+                                <h3 class="font-bold text-slate-900">{{ $profile->display_name }}</h3>
+                                <p class="text-xs text-slate-500">Akun: {{ $profile->user?->email }} &bull; WA: {{ $profile->whatsapp_number }}</p>
+                                @if ($profile->bio)
+                                    <p class="text-xs text-slate-600 mt-0.5">{{ $profile->bio }}</p>
+                                @endif
+                                @if ($profile->verification_document_path)
+                                    <a href="{{ route('account.driver.document', $profile) }}" class="text-xs font-semibold text-emerald-700 underline mt-1 inline-block">Unduh Dokumen Verifikasi</a>
+                                @endif
+                            </div>
                         </div>
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
                             {{ $profile->statusLabel() }}
                         </span>
                     </div>
+
+                    <form action="{{ route('admin.profiles.photo', $profile) }}" method="POST" enctype="multipart/form-data" class="mb-3 flex flex-wrap items-center gap-2 bg-slate-50 p-2.5 rounded-xl">
+                        @csrf
+                        <span class="text-xs font-semibold text-slate-600">Foto Profil Sopir (Khusus Operator):</span>
+                        <input type="file" name="photo" accept="image/*" required class="text-xs text-slate-600">
+                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Unggah Foto</button>
+                    </form>
 
                     <div class="flex flex-wrap items-center gap-2">
                         @if ($profile->status !== 'approved')

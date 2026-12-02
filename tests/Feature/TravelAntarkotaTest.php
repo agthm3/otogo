@@ -297,10 +297,65 @@ class TravelAntarkotaTest extends TestCase
         $passenger->assignRole('passenger');
         $this->actingAs($passenger)->get('/dashboard')->assertRedirect(route('account.driver'));
 
-        // Angkot & legacy routes remain accessible
-        $this->get('/angkot')->assertOk();
-        $this->get('/direction')->assertOk();
-        $this->get('/search-routes?street_name=Pettarani')->assertOk();
-        $this->get('/carter')->assertOk();
+        // Legacy routes show deprecation popup directing back to rental/travel
+        $this->get('/angkot')->assertOk()->assertSee('Fitur Sudah Tidak Disupport');
+        $this->get('/direction')->assertOk()->assertSee('Fitur Sudah Tidak Disupport');
+        $this->get('/carter')->assertOk()->assertSee('Fitur Sudah Tidak Disupport');
+    }
+
+    public function test_driver_public_profile_shows_trip_history_and_censored_passenger_names(): void
+    {
+        [$driver, $profile, $vehicle] = $this->createApprovedDriver();
+        $trip = $this->createDeparture($profile, $vehicle);
+
+        $passenger = User::factory()->create(['name' => 'Andi Pratama']);
+        $passenger->assignRole('passenger');
+
+        \App\Models\TravelBooking::create([
+            'travel_departure_id' => $trip->id,
+            'passenger_user_id' => $passenger->id,
+            'seats_count' => 1,
+            'total_price' => 100000,
+            'status' => \App\Models\TravelBooking::STATUS_CONFIRMED,
+            'payment_status' => \App\Models\TravelBooking::PAYMENT_UNPAID,
+        ]);
+
+        $response = $this->get(route('travel.drivers.show', $profile));
+        $response->assertOk();
+        $response->assertSee($profile->display_name);
+        $response->assertSee('An** Pr*****');
+        $response->assertDontSee('Andi Pratama');
+    }
+
+    public function test_search_matches_intermediate_via_regions(): void
+    {
+        $bantaeng = Region::create(['name' => 'Bantaeng', 'slug' => 'bantaeng', 'is_active' => true]);
+        $takalar = Region::create(['name' => 'Takalar', 'slug' => 'takalar', 'is_active' => true]);
+
+        [$driver, $profile, $vehicle] = $this->createApprovedDriver();
+        $trip = $this->createDeparture($profile, $vehicle, [
+            'origin_region_id' => $this->makassar->id,
+            'destination_region_id' => $this->bulukumba->id,
+            'boarding_name' => 'Titik Via Test',
+        ]);
+
+        $trip->viaRegions()->sync([
+            $takalar->id => ['stop_order' => 1],
+            $bantaeng->id => ['stop_order' => 2],
+        ]);
+
+        // Search Makassar -> Bantaeng (via region)
+        $this->get(route('travel.search', [
+            'origin' => 'makassar',
+            'destination' => 'bantaeng',
+            'date' => today()->format('Y-m-d'),
+        ]))->assertOk()->assertSee('Titik Via Test');
+
+        // Search Takalar (via) -> Bulukumba (destination)
+        $this->get(route('travel.search', [
+            'origin' => 'takalar',
+            'destination' => 'bulukumba',
+            'date' => today()->format('Y-m-d'),
+        ]))->assertOk()->assertSee('Titik Via Test');
     }
 }

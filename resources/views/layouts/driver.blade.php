@@ -16,6 +16,7 @@
                 <span class="text-xs px-2 py-0.5 rounded-full bg-white/15 font-semibold">Sopir</span>
             </div>
             <div class="flex items-center gap-3 text-xs sm:text-sm">
+                <a href="{{ route('chat.index') }}" class="text-emerald-100 hover:text-white font-semibold">Pesan</a>
                 <a href="{{ route('travel.home') }}" class="text-emerald-100 hover:text-white">Lihat Publik</a>
                 <a href="{{ route('account.driver') }}" class="text-emerald-100 hover:text-white">Profil</a>
                 <form method="POST" action="{{ route('logout') }}" class="inline">

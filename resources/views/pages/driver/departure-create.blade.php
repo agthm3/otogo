@@ -64,6 +64,23 @@
                 </select>
             </div>
 
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Daerah yang Dilewati / Transit (opsional)</label>
+                <div class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2.5 rounded-xl bg-slate-50">
+                    @php
+                        $selectedVia = collect(old('via_region_ids', $copyFrom?->viaRegions?->pluck('id')->all() ?? []))->map(fn ($id) => (int) $id)->all();
+                    @endphp
+                    @foreach ($regions as $region)
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-xs cursor-pointer">
+                            <input type="checkbox" name="via_region_ids[]" value="{{ $region->id }}"
+                                   {{ in_array($region->id, $selectedVia, true) ? 'checked' : '' }}
+                                   class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span>{{ $region->name }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
             <div>
                 <label for="departure_date" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Perjalanan</label>
                 <input type="date" id="departure_date" name="departure_date" value="{{ old('departure_date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" required class="w-full rounded-xl border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">

@@ -20,6 +20,8 @@ class DriverProfile extends Model
         'user_id',
         'display_name',
         'whatsapp_number',
+        'photo_path',
+        'bio',
         'status',
         'rejection_reason',
         'suspension_reason',
@@ -63,6 +65,52 @@ class DriverProfile extends Model
     public function departures(): HasMany
     {
         return $this->hasMany(TravelDeparture::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(DriverReview::class)->latest();
+    }
+
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->photo_path);
+    }
+
+    public function averageRating(): ?float
+    {
+        $avg = $this->reviews()->avg('rating');
+        return $avg !== null ? round((float) $avg, 1) : null;
+    }
+
+    public function reviewsCount(): int
+    {
+        return $this->reviews()->count();
+    }
+
+    public static function censorName(?string $name): string
+    {
+        if (! $name) {
+            return 'P***';
+        }
+
+        $parts = preg_split('/\s+/', trim($name)) ?: [];
+
+        return collect($parts)->map(function (string $part) {
+            $len = mb_strlen($part);
+            if ($len <= 1) {
+                return '*';
+            }
+            if ($len === 2) {
+                return mb_substr($part, 0, 1) . '*';
+            }
+
+            return mb_substr($part, 0, 2) . str_repeat('*', $len - 2);
+        })->implode(' ');
     }
 
     public function isApproved(): bool

@@ -12,6 +12,8 @@ use App\Http\Controllers\RouteController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\Travel\PublicTravelController;
+use App\Http\Controllers\Travel\TravelBookingController;
+use App\Http\Controllers\Travel\TravelChatController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,27 +24,29 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/', [PublicTravelController::class, 'home'])->name('travel.home');
 Route::get('/travel', [PublicTravelController::class, 'search'])->name('travel.search');
+Route::get('/sopir-kami', [PublicTravelController::class, 'drivers'])->name('travel.drivers');
+Route::get('/sopir-kami/{driverProfile}', [PublicTravelController::class, 'showDriver'])->name('travel.drivers.show');
 Route::get('/travel/{departure}', [PublicTravelController::class, 'show'])->name('travel.show');
 Route::post('/travel/{departure}/report', [PublicTravelController::class, 'report'])->name('travel.report');
 
 /*
 |--------------------------------------------------------------------------
-| Angkot Makassar (Fitur Pendukung & Kompatibilitas Legacy)
+| Otogo Versi Lama (Sudah Tidak Disupport — Tampilkan Popup Notifikasi)
 |--------------------------------------------------------------------------
 */
-Route::get('/angkot', [DirectionController::class, 'index'])->name('angkot.index');
-Route::get('/angkot/{id}', [DirectionController::class, 'show'])->name('angkot.show');
+Route::view('/angkot', 'pages.legacy-deprecated')->name('angkot.index');
+Route::view('/angkot/{id}', 'pages.legacy-deprecated')->name('angkot.show');
 Route::get('/angkot-beranda', fn () => redirect()->route('travel.home'))->name('home.index');
 
-Route::get('/direction', [DirectionController::class, 'index'])->name('direction.index');
-Route::get('/direction/{id}', [DirectionController::class, 'show'])->name('direction.show');
-Route::get('/search-routes', [DirectionController::class, 'searchRoutes'])->name('search.routes');
+Route::view('/direction', 'pages.legacy-deprecated')->name('direction.index');
+Route::view('/direction/{id}', 'pages.legacy-deprecated')->name('direction.show');
+Route::view('/search-routes', 'pages.legacy-deprecated')->name('search.routes');
 
-Route::get('/carter', [CarterController::class, 'index'])->name('carter.index');
-Route::post('/carter', [CarterController::class, 'store'])->name('carter.store');
-Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
-Route::get('/panduan', [SettingController::class, 'showPanduan'])->name('panduan.index');
-Route::get('/qna', [SettingController::class, 'showQna'])->name('qna.index');
+Route::view('/carter', 'pages.legacy-deprecated')->name('carter.index');
+Route::post('/carter', fn () => redirect()->route('travel.home'))->name('carter.store');
+Route::view('/setting', 'pages.legacy-deprecated')->name('setting.index');
+Route::view('/panduan', 'pages.legacy-deprecated')->name('panduan.index');
+Route::view('/qna', 'pages.legacy-deprecated')->name('qna.index');
 
 /*
 |--------------------------------------------------------------------------
@@ -68,17 +72,30 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/akun/sopir', [AccountDriverController::class, 'storeOrUpdate'])->name('account.driver.store');
     Route::get('/akun/sopir/dokumen/{driverProfile}', [AccountDriverController::class, 'downloadDocument'])->name('account.driver.document');
 
+    // Pesanan, E-Tiket & Chat In-App Travel Antarkota
+    Route::post('/travel/{departure}/pesan', [TravelBookingController::class, 'store'])->name('travel.book');
+    Route::post('/travel/{departure}/chat', [TravelChatController::class, 'start'])->name('travel.chat.start');
+    Route::get('/akun/tiket', [TravelBookingController::class, 'index'])->name('akun.tickets.index');
+    Route::get('/akun/tiket/{booking}', [TravelBookingController::class, 'show'])->name('akun.tickets.show');
+    Route::post('/akun/tiket/{booking}/batal', [TravelBookingController::class, 'cancel'])->name('akun.tickets.cancel');
+    Route::post('/akun/tiket/{booking}/ulasan', [TravelBookingController::class, 'storeReview'])->name('akun.tickets.review');
+
+    Route::get('/pesan', [TravelChatController::class, 'index'])->name('chat.index');
+    Route::get('/pesan/{conversation}', [TravelChatController::class, 'show'])->name('chat.show');
+    Route::post('/pesan/{conversation}', [TravelChatController::class, 'send'])->name('chat.send');
+    Route::get('/pesan/{conversation}/messages', [TravelChatController::class, 'poll'])->name('chat.poll');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Fitur pendukung yang butuh login
-    Route::get('/ticket', [TicketController::class, 'index'])->name('ticket.index');
-    Route::get('/ticket/show', [TicketController::class, 'show'])->name('ticket.show');
-    Route::get('/payment', [PaymentController::class, 'index'])->name('payment.index');
-    Route::get('/payment/show/{id}', [PaymentController::class, 'show'])->name('payment.show');
-    Route::get('/payment/success', [PaymentController::class, 'success'])->name('payment.success');
-    Route::get('/account', [SettingController::class, 'showAccount'])->name('account.index');
+    // Fitur Otogo lama yang sudah tidak disupport
+    Route::view('/ticket', 'pages.legacy-deprecated')->name('ticket.index');
+    Route::view('/ticket/show', 'pages.legacy-deprecated')->name('ticket.show');
+    Route::view('/payment', 'pages.legacy-deprecated')->name('payment.index');
+    Route::view('/payment/show/{id}', 'pages.legacy-deprecated')->name('payment.show');
+    Route::view('/payment/success', 'pages.legacy-deprecated')->name('payment.success');
+    Route::view('/account', 'pages.legacy-deprecated')->name('account.index');
 });
 
 /*
@@ -99,6 +116,7 @@ Route::middleware(['auth', 'permission:driver.operate'])
         Route::post('/keberangkatan', [DriverDashboardController::class, 'storeDeparture'])->name('departures.store');
         Route::post('/keberangkatan/{departure}/kursi', [DriverDashboardController::class, 'adjustSeats'])->name('departures.seats');
         Route::post('/keberangkatan/{departure}/status', [DriverDashboardController::class, 'transitionStatus'])->name('departures.status');
+        Route::post('/pesanan/{booking}/lunas', [TravelBookingController::class, 'markPaid'])->name('bookings.paid');
     });
 
 /*
@@ -117,6 +135,7 @@ Route::middleware(['auth', 'permission:admin.access'])
             Route::post('/profil/{profile}/approve', [AdminDashboardController::class, 'approveProfile'])->name('profiles.approve');
             Route::post('/profil/{profile}/reject', [AdminDashboardController::class, 'rejectProfile'])->name('profiles.reject');
             Route::post('/profil/{profile}/suspend', [AdminDashboardController::class, 'suspendProfile'])->name('profiles.suspend');
+            Route::post('/profil/{profile}/photo', [AdminDashboardController::class, 'uploadProfilePhoto'])->name('profiles.photo');
             Route::post('/kendaraan/{vehicle}/approve', [AdminDashboardController::class, 'approveVehicle'])->name('vehicles.approve');
             Route::post('/kendaraan/{vehicle}/reject', [AdminDashboardController::class, 'rejectVehicle'])->name('vehicles.reject');
             Route::post('/kendaraan/{vehicle}/suspend', [AdminDashboardController::class, 'suspendVehicle'])->name('vehicles.suspend');
@@ -171,6 +190,6 @@ Route::middleware(['auth', 'permission:admin.catalog.manage'])->group(function (
     Route::delete('/jalur/{id}', [RouteController::class, 'destroy'])->name('jalur.destroy');
 });
 
-Route::get('/driver', [DriverController::class, 'index'])->name('driver.index');
+Route::view('/driver', 'pages.legacy-deprecated')->name('driver.index');
 
 require __DIR__.'/auth.php';

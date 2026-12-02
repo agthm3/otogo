@@ -70,6 +70,19 @@
                     @if ($vehicle->rejection_reason)
                         <p class="mt-2 text-xs text-rose-700 bg-rose-50 p-2 rounded-lg">Alasan penolakan: {{ $vehicle->rejection_reason }}</p>
                     @endif
+
+                    <form action="{{ route('sopir.vehicles.update', $vehicle) }}" method="POST" enctype="multipart/form-data" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="brand_model" value="{{ $vehicle->brand_model }}">
+                        <input type="hidden" name="plate_number" value="{{ $vehicle->plate_number }}">
+                        <input type="hidden" name="passenger_capacity" value="{{ $vehicle->passenger_capacity }}">
+                        <input type="hidden" name="color" value="{{ $vehicle->color }}">
+                        <input type="file" name="photo" accept="image/*" required class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700">
+                        <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                            {{ $vehicle->photoUrl() ? 'Ganti Foto Mobil' : 'Tambah Foto Mobil' }}
+                        </button>
+                    </form>
                 </div>
             @empty
                 <p class="text-sm text-slate-500 text-center py-6">Belum ada kendaraan terdaftar.</p>

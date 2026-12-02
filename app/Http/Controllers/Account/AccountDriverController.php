@@ -28,6 +28,7 @@ class AccountDriverController extends Controller
         $validated = $request->validate([
             'display_name' => 'required|string|max:120',
             'whatsapp_number' => 'required|string|max:30',
+            'bio' => 'nullable|string|max:300',
             'verification_document' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:4096',
         ], [
             'display_name.required' => 'Nama tampilan sopir wajib diisi.',
@@ -55,6 +56,7 @@ class AccountDriverController extends Controller
             [
                 'display_name' => $validated['display_name'],
                 'whatsapp_number' => $validated['whatsapp_number'],
+                'bio' => $validated['bio'] ?? $existing?->bio,
                 'verification_document_path' => $docPath,
                 'status' => $nextStatus,
                 'rejection_reason' => $nextStatus === DriverProfile::STATUS_PENDING ? null : $existing?->rejection_reason,

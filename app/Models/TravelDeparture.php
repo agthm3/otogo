@@ -126,6 +126,13 @@ class TravelDeparture extends Model
         return $this->belongsTo(Region::class, 'destination_region_id');
     }
 
+    public function viaRegions(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Region::class, 'departure_via_regions')
+            ->withPivot('stop_order')
+            ->orderBy('departure_via_regions.stop_order');
+    }
+
     public function boardingPoint(): BelongsTo
     {
         return $this->belongsTo(BoardingPoint::class);

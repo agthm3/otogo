@@ -114,6 +114,25 @@ class AdminDashboardController extends Controller
         return back()->with('success', "Profil sopir {$profile->display_name} ditangguhkan. Keberangkatannya tidak lagi tampil di pencarian publik.");
     }
 
+    public function uploadProfilePhoto(Request $request, DriverProfile $profile): RedirectResponse
+    {
+        $request->validate([
+            'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'photo.required' => 'Pilih foto profil sopir terlebih dahulu.',
+            'photo.image' => 'File harus berupa gambar.',
+        ]);
+
+        if ($profile->photo_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($profile->photo_path);
+        }
+
+        $path = $request->file('photo')->store('driver-photos', 'public');
+        $profile->update(['photo_path' => $path]);
+
+        return back()->with('success', "Foto profil sopir {$profile->display_name} berhasil diunggah oleh operator.");
+    }
+
     public function approveVehicle(Request $request, Vehicle $vehicle): RedirectResponse
     {
         $vehicle->update([
