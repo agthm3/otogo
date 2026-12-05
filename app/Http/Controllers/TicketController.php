@@ -35,9 +35,13 @@ class TicketController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(ticket $ticket)
+    public function show(Request $request)
     {
-        return view('pages.ticket.show');
+        $route = $request->filled('route_id')
+            ? \App\Models\Route::with('streets')->find($request->route_id)
+            : \App\Models\Route::with('streets')->first();
+
+        return view('pages.ticket.show', compact('route'));
     }
 
     /**

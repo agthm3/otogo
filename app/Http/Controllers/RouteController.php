@@ -45,22 +45,47 @@ class RouteController extends Controller
 
     public function store(Request $request)
     {
-        $route = Route::create($request->only('name', 'route_code', 'route_color', 'description'));
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'route_code' => 'required|string|max:20|unique:routes,route_code',
+            'route_color' => 'required|string|max:20',
+            'depart' => 'required|string',
+            'return' => 'required|string',
+        ], [
+            'name.required' => 'Nama jalur wajib diisi.',
+            'route_code.required' => 'Kode jalur wajib diisi.',
+            'route_code.unique' => 'Kode jalur sudah digunakan, silakan gunakan kode lain.',
+            'route_color.required' => 'Warna jalur wajib dipilih.',
+            'depart.required' => 'Minimal 1 jalan keberangkatan wajib diisi.',
+            'return.required' => 'Minimal 1 jalan kembali wajib diisi.',
+        ]);
 
-        $departStreets = explode(',', $request->depart);
-        $returnStreets = explode(',', $request->return);
+        $departStreets = array_values(array_filter(array_map('trim', explode(',', $validated['depart']))));
+        $returnStreets = array_values(array_filter(array_map('trim', explode(',', $validated['return']))));
+
+        if (empty($departStreets) || empty($returnStreets)) {
+            return back()
+                ->withInput()
+                ->withErrors(['depart' => 'Pastikan daftar jalan keberangkatan dan kembali tidak kosong.']);
+        }
+
+        $route = Route::create([
+            'name' => $validated['name'],
+            'route_code' => strtoupper($validated['route_code']),
+            'route_color' => $validated['route_color'],
+        ]);
 
         foreach ($departStreets as $streetName) {
-            $street = Street::firstOrCreate(['name' => trim($streetName)]);
+            $street = Street::firstOrCreate(['name' => $streetName]);
             $route->streets()->attach($street->id, ['type' => 'depart']);
         }
 
         foreach ($returnStreets as $streetName) {
-            $street = Street::firstOrCreate(['name' => trim($streetName)]);
+            $street = Street::firstOrCreate(['name' => $streetName]);
             $route->streets()->attach($street->id, ['type' => 'return']);
         }
 
-        return redirect()->route('jalur.index')->with('success', 'Jalur berhasil ditambahkan');
+        return redirect()->route('dashboard-jalur.index')->with('success', 'Jalur "' . $route->name . '" berhasil ditambahkan.');
     }
 
     public function show($id)
@@ -84,24 +109,48 @@ class RouteController extends Controller
     public function update(Request $request, $id)
     {
         $route = Route::findOrFail($id);
-        $route->update($request->only('name', 'route_code', 'route_color', 'description'));
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'route_code' => 'required|string|max:20|unique:routes,route_code,' . $route->id,
+            'route_color' => 'required|string|max:20',
+            'depart' => 'required|string',
+            'return' => 'required|string',
+        ], [
+            'name.required' => 'Nama jalur wajib diisi.',
+            'route_code.required' => 'Kode jalur wajib diisi.',
+            'route_code.unique' => 'Kode jalur sudah digunakan.',
+            'route_color.required' => 'Warna jalur wajib dipilih.',
+            'depart.required' => 'Minimal 1 jalan keberangkatan wajib diisi.',
+            'return.required' => 'Minimal 1 jalan kembali wajib diisi.',
+        ]);
+
+        $departStreets = array_values(array_filter(array_map('trim', explode(',', $validated['depart']))));
+        $returnStreets = array_values(array_filter(array_map('trim', explode(',', $validated['return']))));
+
+        if (empty($departStreets) || empty($returnStreets)) {
+            return back()->withInput()->withErrors(['depart' => 'Pastikan daftar jalan keberangkatan dan kembali tidak kosong.']);
+        }
+
+        $route->update([
+            'name' => $validated['name'],
+            'route_code' => strtoupper($validated['route_code']),
+            'route_color' => $validated['route_color'],
+        ]);
 
         $route->streets()->detach();
 
-        $departStreets = explode(',', $request->depart);
-        $returnStreets = explode(',', $request->return);
-
         foreach ($departStreets as $streetName) {
-            $street = Street::firstOrCreate(['name' => trim($streetName)]);
+            $street = Street::firstOrCreate(['name' => $streetName]);
             $route->streets()->attach($street->id, ['type' => 'depart']);
         }
 
         foreach ($returnStreets as $streetName) {
-            $street = Street::firstOrCreate(['name' => trim($streetName)]);
+            $street = Street::firstOrCreate(['name' => $streetName]);
             $route->streets()->attach($street->id, ['type' => 'return']);
         }
 
-        return redirect()->route('jalur.index')->with('success', 'Jalur berhasil diperbarui');
+        return redirect()->route('dashboard-jalur.index')->with('success', 'Jalur "' . $route->name . '" berhasil diperbarui.');
     }
 
     public function destroy($id)

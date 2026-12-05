@@ -3,12 +3,12 @@
 @section('content')
 <div class="content-body">
     <div class="container-fluid">
-        <!-- row -->
         <div class="row">
             <div class="col-lg-12">
                 <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title">List Jalur</h4>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">Daftar Semua Driver</h4>
+                        <a href="{{ route('pending.index') }}" class="btn btn-sm btn-outline-warning">Lihat Pending</a>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -16,30 +16,26 @@
                                 <thead>
                                     <tr>
                                         <th>No</th>
-                                        <th>Nama Jalur</th>
-                                        <th>Nopol</th>
+                                        <th>Nama Driver</th>
+                                        <th>Email</th>
+                                        <th>Alamat</th>
                                         <th>Status</th>
-                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                 @foreach ($allDriver as $item)
+                                    @forelse ($allDriver as $index => $item)
                                     <tr>
-                                        <th>{{ $item->id ?? 'N/A' }}</th>
+                                        <th>{{ $index + 1 }}</th>
                                         <td>{{ $item->name ?? 'N/A' }}</td>
-                                        <td>{{ $item->nopol ?? 'N/A' }}</td>
-                                        <td>{{ $item->status ?? 'N/A' }}</td>
-                                        <td class="color-primary">
-                                            <a href="" class="btn btn-info btn-sm">View</a>
-                                            <a href="" class="btn btn-warning btn-sm">Edit</a>
-                                            <form action="" method="POST" style="display:inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
-                                            </form>
-                                        </td>
+                                        <td>{{ $item->email ?? '-' }}</td>
+                                        <td>{{ $item->address ?? '-' }}</td>
+                                        <td><span class="badge badge-success">{{ $item->status ?? 'Aktif' }}</span></td>
                                     </tr>
-                                 @endforeach
+                                    @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">Belum ada data driver terdaftar.</td>
+                                    </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>

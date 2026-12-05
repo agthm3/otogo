@@ -13,7 +13,8 @@ class DriverController extends Controller
      */
     public function index()
     {
-        return view('driver.home.index');
+        $routes = \App\Models\Route::with('streets')->get();
+        return view('driver.home.index', compact('routes'));
     }
 
     /**

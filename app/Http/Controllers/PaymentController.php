@@ -43,10 +43,10 @@ class PaymentController extends Controller
   
      public function show($id)
      {
-         $route = Route::findOrFail($id);
-         $estimationTime = rand(20, 60) . ' menit';
-         $estimationPrice = rand(10000, 20000);
- 
+         $route = Route::with('streets')->findOrFail($id);
+         $estimationTime = rand(15, 45) . ' menit';
+         $estimationPrice = 5000;
+
          return view('pages.payment.show', compact('route', 'estimationTime', 'estimationPrice'));
      }
 

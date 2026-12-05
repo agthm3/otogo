@@ -23,8 +23,8 @@
             @if(Auth::check())
                 {{ Auth::user()->name }}
             @else
-                <span style="color: yellow;">Login untuk mengakses fitur lengkap</span>
-                <a href="{{ route('login') }}" class="login-link">(Login)</a>
+                <span>Pengguna Tamu</span>
+                <a href="{{ route('login') }}" class="btn btn-sm btn-light ml-2">Masuk</a>
             @endif
         </h2>
         <img src="{{ asset('asset/img/logo/logo-navbar.png') }}" alt="Logo">
