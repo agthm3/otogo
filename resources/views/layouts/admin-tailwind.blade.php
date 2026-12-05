@@ -8,6 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased" x-data="{ sidebarOpen: false }">
+    <x-dev-role-switcher />
     <div class="min-h-screen flex">
         <!-- Sidebar -->
         <aside class="fixed inset-y-0 left-0 z-40 w-64 bg-emerald-900 text-emerald-50 transform transition-transform duration-200 lg:static lg:translate-x-0"

@@ -193,3 +193,38 @@ Route::middleware(['auth', 'permission:admin.catalog.manage'])->group(function (
 Route::view('/driver', 'pages.legacy-deprecated')->name('driver.index');
 
 require __DIR__.'/auth.php';
+
+if (app()->environment('local', 'testing')) {
+    Route::post('/dev/switch-role', function (Request $request) {
+        $role = $request->input('role');
+
+        if ($role === 'guest') {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('travel.home');
+        }
+
+        $emailMap = [
+            'admin' => 'admin.demo@otogo.test',
+            'driver' => 'driver.demo@otogo.test',
+            'passenger' => 'penumpang.demo@otogo.test',
+        ];
+
+        abort_unless(isset($emailMap[$role]), 404);
+
+        $user = \App\Models\User::where('email', $emailMap[$role])->first()
+            ?? \App\Models\User::role($role)->first();
+
+        abort_unless($user, 404, "Akun demo untuk role {$role} belum tersedia.");
+
+        \Illuminate\Support\Facades\Auth::login($user);
+        $request->session()->regenerate();
+
+        return match ($role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'driver' => redirect()->route('sopir.dashboard'),
+            default => redirect()->route('travel.home'),
+        };
+    })->name('dev.switch-role');
+}

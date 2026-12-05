@@ -9,6 +9,7 @@
     @stack('head')
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased pb-20 md:pb-10">
+    <x-dev-role-switcher />
     <!-- Top App Bar -->
     <header class="bg-emerald-700 text-white sticky top-0 z-40 shadow-sm">
         <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
